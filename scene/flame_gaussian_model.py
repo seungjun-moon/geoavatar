@@ -9,12 +9,10 @@
 from pathlib import Path
 import numpy as np
 import torch
-# from vht.model.flame import FlameHead
 from flame_model.flame import FlameHead
 
 from .gaussian_model import GaussianModel
 from utils.graphics_utils import compute_face_orientation
-# from pytorch3d.transforms import matrix_to_quaternion
 from roma import rotmat_to_unitquat, quat_xyzw_to_wxyz
 
 
@@ -100,8 +98,7 @@ class FlameGaussianModel(GaussianModel):
     def set_parts(self):
         self.part = torch.ones(len(self.flame_model.faces), dtype=torch.long).cuda()
         self.part_filter = torch.ones(len(self.flame_model.faces), dtype=torch.bool).cuda() # 0(False) for rigid, 1(True) for flexible
-        self.part *= 10 # default is 10 (others)
-        
+        self.part *= 9 # default is 10 (others)
 
         self.part_dict = {
             'forehead': 0,
@@ -121,13 +118,13 @@ class FlameGaussianModel(GaussianModel):
         self.num_parts = 9 + 1 # one for teeth
 
         try:
-            flame_mask = np.load('/home/june1212/datasets/FLAME/flame/FLAME_face_masks.pkl', allow_pickle=True, encoding='latin1')
+            flame_mask = np.load('flame_model/assets/flame/FLAME_face_masks.pkl', allow_pickle=True, encoding='latin1')
 
             for key in list(self.part_dict.keys()):
                 key_flame_mask = [x for x in flame_mask[key]]
                 self.part[key_flame_mask] = self.part_dict[key]
 
-            self.part[9976:] = 3 # original face number of FLAME: 9976
+            self.part[9976:] = 10 # original face number of FLAME: 9976, we set teeth part with index 10.
             for idx, part_idx in enumerate(self.part):
                 if part_idx in self.part_r:
                     self.part_filter[idx] = False
@@ -155,10 +152,11 @@ class FlameGaussianModel(GaussianModel):
             else:
                 self.part_f.append(i)
 
-        if 3 not in self.part_r:
-            self.part_r.append(3)
-        if 3 in self.part_f:
-            self.part_f.remove(3)
+        # we force teeth part to be rigid.
+        if 10 not in self.part_r:
+            self.part_r.append(10)
+        if 10 in self.part_f:
+            self.part_f.remove(10)
 
         print("Rigid : {}".format(self.part_r))
         print("Flexible : {}".format(self.part_f))

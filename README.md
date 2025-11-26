@@ -11,13 +11,51 @@
 
 ## Setup
 
-Our code is heavily based on [GaussianAvatars](https://github.com/ShenhanQian/GaussianAvatars). Since our model is a variation of GaussianAvatars, we adapted its inference code accordingly.
+Our code is heavily based on [GaussianAvatars](https://github.com/ShenhanQian/GaussianAvatars). Since our model is a variation of GaussianAvatars, we adapted its code accordingly.
+
+Create the environment:
+
+```
+conda create --name geoavatar -y python=3.10
+conda activate geoavatar
+```
+
+Install PyTorch3D:
+```
+conda install -c fvcore -c iopath -c conda-forge fvcore iopath
+conda install -c bottler nvidiacub
+conda install pytorch3d -c pytorch3d
+```
+
+Install other necessary modules:
+```
+pip install -r requirements.txt
+```
+
+Then, download flame2023.pkl from [here](https://flame.is.tue.mpg.de/download.php) and place it in ```./flame_model/assets/flame```.
 
 ### Download datasets
 
 To request the dataset download link, please send an email to june1034@gmail.com or hahmin.lew@gmail.com.
 WWe provide datasets of 5 actors from DynamicFace and 10 actors from the [SplattingAvatar](https://github.com/initialneil/SplattingAvatar) dataset.
 Our preprocessing is performed using [metrical-tracker](https://github.com/Zielon/metrical-tracker), but we modify its folder structure to be compatible with the [VHAP](https://github.com/ShenhanQian/VHAP) format used in GaussianAvatars.
+
+The data is organized in the following form:
+```
+dataset
+├── <id1_name>
+    ├── transformsMetracker
+        ├── canonical_flame_param.npz
+        ├── flame_param # folder with tracked flame parameters
+        ├── transforms_train.json
+        ├── transforms_val.json
+        ├── transforms_test.json
+    ├── view_000 # compatible structure with multi-view dataset
+    	├── images # images folder
+    	├── masks # mask folder
+├── <id2_name>
+...
+```
 
 ## Train models
 
@@ -36,6 +74,19 @@ python render.py -m [PATH_TO_PRETRAINED_MODEL] --iteration 180000 \
 --select_camera_id 0 --skip_train --skip_val
 ```
 
-For self-reenactment, simply use the same model and dataset.
-For cross-reenactment, change the source dataset path to the driving video.
+For self-reenactment, simply use the same model and dataset. For cross-reenactment, change the source dataset path to the driving video. You can try inference with your own dataset, with the tracking result of 
+[VHAP](https://github.com/ShenhanQian/VHAP).
+
+### Citation
+
+```
+@inproceedings{moon2025geoavatar,
+  title={GeoAvatar: Adaptive Geometrical Gaussian Splatting for 3D Head Avatar},
+  author={Moon, SeungJun and Lew, Hah Min and Lee, Seungeun and Kang, Ji-Su and Park, Gyeong-Moon},
+  booktitle={Proceedings of the IEEE/CVF International Conference on Computer Vision},
+  pages={12811--12821},
+  year={2025}
+}
+```
+
 

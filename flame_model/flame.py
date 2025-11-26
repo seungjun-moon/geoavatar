@@ -30,8 +30,6 @@ from pytorch3d.io import load_obj
 FLAME_MESH_PATH = "./flame_model/assets/flame/head_template_mesh.obj"
 FLAME_LMK_PATH = "./flame_model/assets/flame/landmark_embedding_with_eyes.npy"
 
-# to be downloaded from https://flame.is.tue.mpg.de/download.php
-# FLAME_MODEL_PATH = "assets/flame/generic_model.pkl"  # FLAME 2020
 FLAME_MODEL_PATH = "./flame_model/assets/flame/flame2023.pkl"  # FLAME 2023 (versions w/ jaw rotation)
 FLAME_PARTS_PATH = "./flame_model/assets/flame/FLAME_masks.pkl" # FLAME Vertex Masks
 
@@ -55,7 +53,6 @@ def reflect_point_over_line(a, b, c, x1, y1):
 def to_tensor(array, dtype=torch.float32):
     if "torch.tensor" not in str(type(array)):
         return torch.tensor(array, dtype=dtype)
-
 
 def to_np(array, dtype=np.float32):
     if "scipy.sparse" in str(type(array)):
