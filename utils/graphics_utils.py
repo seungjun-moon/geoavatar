@@ -73,7 +73,7 @@ def getProjectionMatrix(znear, zfar, fovX, fovY):
     P[2, 3] = -(zfar * znear) / (zfar - znear)
     return P
 
-def compute_face_orientation(verts, faces, return_scale=False, permute=False):
+def compute_face_orientation(verts, faces, return_scale=False):
     i0 = faces[..., 0].long()
     i1 = faces[..., 1].long()
     i2 = faces[..., 2].long()
@@ -83,13 +83,10 @@ def compute_face_orientation(verts, faces, return_scale=False, permute=False):
     v2 = verts[..., i2, :]
 
     a0 = safe_normalize(v1 - v0)
-    a1 = safe_normalize(torch.cross(a0, v2 - v0))
-    a2 = -safe_normalize(torch.cross(a1, a0))  # will have artifacts without negation
+    a1 = safe_normalize(torch.cross(a0, v2 - v0, dim=-1))
+    a2 = -safe_normalize(torch.cross(a1, a0, dim=-1))  # will have artifacts without negation
 
-    if permute:
-        orientation = torch.cat([a0[..., None], a2[..., None], -a1[..., None]], dim=-1)
-    else:
-        orientation = torch.cat([a0[..., None], a1[..., None], a2[..., None]], dim=-1)
+    orientation = torch.cat([a0[..., None], a1[..., None], a2[..., None]], dim=-1)
 
     if return_scale:
         s0 = length(v1 - v0)

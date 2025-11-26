@@ -61,6 +61,7 @@ class GaussianModel:
         self.spatial_lr_scale = 0
         self.setup_functions()
 
+        # Toyota Motor Europe NV/SA and its affiliated companies retain all intellectual property and proprietary rights in and to the following code lines and related documentation. Any commercial use, reproduction, disclosure or distribution of these code lines and related documentation without an express license agreement from Toyota Motor Europe NV/SA is strictly prohibited.
         # for binding GaussianModel to a mesh
         self.face_center = None
         self.face_scaling = None
@@ -69,7 +70,7 @@ class GaussianModel:
         self.binding = None  # gaussian index to face index
         self.binding_counter = None  # number of points bound to each face
         self.timestep = None  # the current timestep
-        self.num_timesteps = None  # required by viewers
+        self.num_timesteps = 1  # required by viewers
 
     def capture(self):
         return (
@@ -114,38 +115,39 @@ class GaussianModel:
         if self.binding is None:
             return self.scaling_activation(self._scaling)
         else:
+            # Toyota Motor Europe NV/SA and its affiliated companies retain all intellectual property and proprietary rights in and to the following code lines and related documentation. Any commercial use, reproduction, disclosure or distribution of these code lines and related documentation without an express license agreement from Toyota Motor Europe NV/SA is strictly prohibited.
             if self.face_scaling is None:
                 self.select_mesh_by_timestep(0)
 
             scaling = self.scaling_activation(self._scaling)
             return scaling * self.face_scaling[self.binding]
-
-
     
     @property
     def get_rotation(self):
         if self.binding is None:
             return self.rotation_activation(self._rotation)
         else:
+            # Toyota Motor Europe NV/SA and its affiliated companies retain all intellectual property and proprietary rights in and to the following code lines and related documentation. Any commercial use, reproduction, disclosure or distribution of these code lines and related documentation without an express license agreement from Toyota Motor Europe NV/SA is strictly prohibited.
             if self.face_orien_quat is None:
                 self.select_mesh_by_timestep(0)
 
             # always need to normalize the rotation quaternions before chaining them
             rot = self.rotation_activation(self._rotation)
             face_orien_quat = self.rotation_activation(self.face_orien_quat[self.binding])
-            return quat_xyzw_to_wxyz(quat_product(quat_wxyz_to_xyzw(rot), quat_wxyz_to_xyzw(face_orien_quat)))  # roma
-            # return quaternion_multiply(rot, face_orien_quat)  # pytorch3d
+            return quat_xyzw_to_wxyz(quat_product(quat_wxyz_to_xyzw(face_orien_quat), quat_wxyz_to_xyzw(rot)))  # roma
+            # return quaternion_multiply(face_orien_quat, rot)  # pytorch3d
     
     @property
     def get_xyz(self):
         if self.binding is None:
             return self._xyz
         else:
+            # Toyota Motor Europe NV/SA and its affiliated companies retain all intellectual property and proprietary rights in and to the following code lines and related documentation. Any commercial use, reproduction, disclosure or distribution of these code lines and related documentation without an express license agreement from Toyota Motor Europe NV/SA is strictly prohibited.
             if self.face_center is None:
                 self.select_mesh_by_timestep(0)
             
-            xyz = torch.bmm(self.face_orien_mat[self.binding], self._xyz[..., None]).squeeze(-1)
-            return xyz * self.face_scaling[self.binding] + self.face_center[self.binding]
+            xyz = torch.bmm(self.face_orien_mat[self.binding], self._xyz[..., None]).squeeze(-1) # moon
+            return xyz * self.face_scaling[self.binding] + self.face_center[self.binding] # moon
 
     @property
     def get_features(self):
@@ -170,6 +172,7 @@ class GaussianModel:
     def create_from_pcd(self, pcd : Optional[BasicPointCloud], spatial_lr_scale : float):
         self.spatial_lr_scale = spatial_lr_scale
         if pcd == None:
+            assert self.binding is not None
             num_pts = self.binding.shape[0]
             fused_point_cloud = torch.zeros((num_pts, 3)).float().cuda()
             fused_color = torch.tensor(np.random.random((num_pts, 3)) / 255.0).float().cuda()
@@ -193,10 +196,6 @@ class GaussianModel:
         rots[:, 0] = 1
 
         opacities = inverse_sigmoid(0.1 * torch.ones((fused_point_cloud.shape[0], 1), dtype=torch.float, device="cuda"))
-
-        self._xyz = nn.Parameter(fused_point_cloud.requires_grad_(True))
-        self._features_dc = nn.Parameter(features[:,:,0:1].transpose(1, 2).contiguous().requires_grad_(True))
-        self._features_rest = nn.Parameter(features[:,:,1:].transpose(1, 2).contiguous().requires_grad_(True))
         
         self._xyz = nn.Parameter(fused_point_cloud.requires_grad_(True))
         self._features_dc = nn.Parameter(features[:,:,0:1].transpose(1, 2).contiguous().requires_grad_(True))
@@ -246,8 +245,9 @@ class GaussianModel:
             l.append('scale_{}'.format(i))
         for i in range(self._rotation.shape[1]):
             l.append('rot_{}'.format(i))
-        for i in range(1):
-            l.append('binding_{}'.format(i))
+        if self.binding is not None:
+            for i in range(1):
+                l.append('binding_{}'.format(i))
         return l
 
     def save_ply(self, path):
@@ -260,12 +260,16 @@ class GaussianModel:
         opacities = self._opacity.detach().cpu().numpy()
         scale = self._scaling.detach().cpu().numpy()
         rotation = self._rotation.detach().cpu().numpy()
-        binding = self.binding.detach().cpu().numpy()
 
         dtype_full = [(attribute, 'f4') for attribute in self.construct_list_of_attributes()]
 
         elements = np.empty(xyz.shape[0], dtype=dtype_full)
-        attributes = np.concatenate((xyz, normals, f_dc, f_rest, opacities, scale, rotation, binding[:, None]), axis=1)
+        attributes = np.concatenate((xyz, normals, f_dc, f_rest, opacities, scale, rotation), axis=1)
+
+        if self.binding is not None:
+            binding = self.binding.detach().cpu().numpy()
+            attributes = np.concatenate((attributes, binding[:, None]), axis=1)
+
         elements[:] = list(map(tuple, attributes))
         el = PlyElement.describe(elements, 'vertex')
         PlyData([el]).write(path)
@@ -308,12 +312,6 @@ class GaussianModel:
         rots = np.zeros((xyz.shape[0], len(rot_names)))
         for idx, attr_name in enumerate(rot_names):
             rots[:, idx] = np.asarray(plydata.elements[0][attr_name])
-        
-        binding_names = [p.name for p in plydata.elements[0].properties if p.name.startswith("binding")]
-        binding_names = sorted(binding_names, key = lambda x: int(x.split('_')[-1]))
-        binding = np.zeros((xyz.shape[0], len(binding_names)), dtype=np.int32)
-        for idx, attr_name in enumerate(binding_names):
-            binding[:, idx] = np.asarray(plydata.elements[0][attr_name])
 
         self._xyz = nn.Parameter(torch.tensor(xyz, dtype=torch.float, device="cuda").requires_grad_(True))
         self._features_dc = nn.Parameter(torch.tensor(features_dc, dtype=torch.float, device="cuda").transpose(1, 2).contiguous().requires_grad_(True))
@@ -321,14 +319,28 @@ class GaussianModel:
         self._opacity = nn.Parameter(torch.tensor(opacities, dtype=torch.float, device="cuda").requires_grad_(True))
         self._scaling = nn.Parameter(torch.tensor(scales, dtype=torch.float, device="cuda").requires_grad_(True))
         self._rotation = nn.Parameter(torch.tensor(rots, dtype=torch.float, device="cuda").requires_grad_(True))
-        self.binding = torch.tensor(binding, dtype=torch.long, device="cuda").squeeze(-1)
 
         self.active_sh_degree = self.max_sh_degree
+
+        # optional fields
+        binding_names = [p.name for p in plydata.elements[0].properties if p.name.startswith("binding")]
+        if len(binding_names) > 0:
+            binding_names = sorted(binding_names, key = lambda x: int(x.split('_')[-1]))
+            binding = np.zeros((xyz.shape[0], len(binding_names)), dtype=np.int32)
+            for idx, attr_name in enumerate(binding_names):
+                binding[:, idx] = np.asarray(plydata.elements[0][attr_name])
+            # self.binding = torch.tensor(binding, dtype=torch.int32, device="cuda").squeeze(-1)
+            self.binding = torch.tensor(binding, dtype=torch.long, device="cuda").squeeze(-1)
 
     def replace_tensor_to_optimizer(self, tensor, name):
         optimizable_tensors = {}
         for group in self.optimizer.param_groups:
             if group["name"] == name:
+
+                # print(group['params'])
+                # print(group['params'][0])
+                # print(self.optimizer.state.get(group['params'][0], None))
+                
                 stored_state = self.optimizer.state.get(group['params'][0], None)
                 stored_state["exp_avg"] = torch.zeros_like(tensor)
                 stored_state["exp_avg_sq"] = torch.zeros_like(tensor)
@@ -363,11 +375,11 @@ class GaussianModel:
         return optimizable_tensors
 
     def prune_points(self, mask):
-        if self.binding != None:
+        if self.binding is not None:
             # make sure each face is bound to at least one point after pruning
             binding_to_prune = self.binding[mask]
             counter_prune = torch.zeros_like(self.binding_counter)
-            counter_prune.scatter_add_(0, binding_to_prune, torch.ones_like(binding_to_prune, dtype=torch.long, device="cuda"))
+            counter_prune.scatter_add_(0, binding_to_prune, torch.ones_like(binding_to_prune, dtype=torch.int32, device="cuda"))
             mask_redundant = (self.binding_counter - counter_prune) > 0
             mask[mask.clone()] = mask_redundant[binding_to_prune]
 
@@ -386,11 +398,10 @@ class GaussianModel:
         self.denom = self.denom[valid_points_mask]
         self.max_radii2D = self.max_radii2D[valid_points_mask]
 
-        if self.binding != None:
-            self.binding_counter.scatter_add_(0, self.binding[mask], -torch.ones_like(self.binding[mask], dtype=torch.long, device="cuda"))
+        if self.binding is not None:
+            # Toyota Motor Europe NV/SA and its affiliated companies retain all intellectual property and proprietary rights in and to the following code lines and related documentation. Any commercial use, reproduction, disclosure or distribution of these code lines and related documentation without an express license agreement from Toyota Motor Europe NV/SA is strictly prohibited.
+            self.binding_counter.scatter_add_(0, self.binding[mask], -torch.ones_like(self.binding[mask], dtype=torch.int32, device="cuda"))
             self.binding = self.binding[valid_points_mask]
-            self.part = self.part[valid_points_mask]
-            self.part_filter = self.part_filter[valid_points_mask]
 
     def cat_tensors_to_optimizer(self, tensors_dict):
         optimizable_tensors = {}
@@ -451,29 +462,22 @@ class GaussianModel:
         means =torch.zeros((stds.size(0), 3),device="cuda")
         samples = torch.normal(mean=means, std=stds)
         rots = build_rotation(self._rotation[selected_pts_mask]).repeat(N,1,1)
-        new_xyz = torch.bmm(rots, samples.unsqueeze(-1)).squeeze(-1)
-        if self.binding != None:
+        new_xyz = torch.bmm(rots, samples.unsqueeze(-1)).squeeze(-1) + self._xyz[selected_pts_mask].repeat(N, 1)
+        if self.binding is not None:
             selected_scaling = self.get_scaling[selected_pts_mask]
             face_scaling = self.face_scaling[self.binding[selected_pts_mask]]
             new_scaling = self.scaling_inverse_activation((selected_scaling / face_scaling).repeat(N,1) / (0.8*N))
         else:
-            new_xyz += self.get_xyz[selected_pts_mask].repeat(N, 1)
             new_scaling = self.scaling_inverse_activation(self.get_scaling[selected_pts_mask].repeat(N,1) / (0.8*N))
         new_rotation = self._rotation[selected_pts_mask].repeat(N,1)
         new_features_dc = self._features_dc[selected_pts_mask].repeat(N,1,1)
         new_features_rest = self._features_rest[selected_pts_mask].repeat(N,1,1)
         new_opacity = self._opacity[selected_pts_mask].repeat(N,1)
-        if hasattr(self, "binding"):
+        if self.binding is not None:
+            # Toyota Motor Europe NV/SA and its affiliated companies retain all intellectual property and proprietary rights in and to the following code lines and related documentation. Any commercial use, reproduction, disclosure or distribution of these code lines and related documentation without an express license agreement from Toyota Motor Europe NV/SA is strictly prohibited.
             new_binding = self.binding[selected_pts_mask].repeat(N)
             self.binding = torch.cat((self.binding, new_binding))
-            self.binding_counter.scatter_add_(0, new_binding, torch.ones_like(new_binding, dtype=torch.long, device="cuda"))
-
-            if hasattr(self, "part"):
-                new_part = self.part[selected_pts_mask].repeat(N)
-                self.part = torch.cat((self.part, new_part))
-
-                new_part_filter = self.part_filter[selected_pts_mask].repeat(N)
-                self.part_filter = torch.cat((self.part_filter, new_part_filter))
+            self.binding_counter.scatter_add_(0, new_binding, torch.ones_like(new_binding, dtype=torch.int32, device="cuda"))
 
         self.densification_postfix(new_xyz, new_features_dc, new_features_rest, new_opacity, new_scaling, new_rotation)
 
@@ -492,22 +496,17 @@ class GaussianModel:
         new_opacities = self._opacity[selected_pts_mask]
         new_scaling = self._scaling[selected_pts_mask]
         new_rotation = self._rotation[selected_pts_mask]
-        if hasattr(self, "binding"):
+        if self.binding is not None:
+            # Toyota Motor Europe NV/SA and its affiliated companies retain all intellectual property and proprietary rights in and to the following code lines and related documentation. Any commercial use, reproduction, disclosure or distribution of these code lines and related documentation without an express license agreement from Toyota Motor Europe NV/SA is strictly prohibited.
             new_binding = self.binding[selected_pts_mask]
             self.binding = torch.cat((self.binding, new_binding))
-            self.binding_counter[new_binding] += 1
-            self.binding_counter.scatter_add_(0, new_binding, torch.ones_like(new_binding, dtype=torch.long, device="cuda"))
-            if hasattr(self, "part"):
-                new_part = self.part[selected_pts_mask]
-                self.part = torch.cat((self.part, new_part))
-                new_part_filter = self.part_filter[selected_pts_mask]
-                self.part_filter = torch.cat((self.part_filter, new_part_filter))
+            self.binding_counter.scatter_add_(0, new_binding, torch.ones_like(new_binding, dtype=torch.int32, device="cuda"))
         
         self.densification_postfix(new_xyz, new_features_dc, new_features_rest, new_opacities, new_scaling, new_rotation)
 
     def densify_and_prune(self, max_grad, min_opacity, extent, max_screen_size):
         grads = self.xyz_gradient_accum / self.denom
-        grads[grads.isnan()] = 0.0 # N * 1
+        grads[grads.isnan()] = 0.0
 
         self.densify_and_clone(grads, max_grad, extent)
         self.densify_and_split(grads, max_grad, extent)

@@ -15,6 +15,8 @@ from datetime import datetime
 import numpy as np
 import random
 
+from glob import glob
+
 def iter_in_the_range(idx, iteration):
     div = idx // iteration
     sign = (0.5 - (div % 2)) * 2 # - for odd, + for even
@@ -233,3 +235,18 @@ def safe_state(silent):
     np.random.seed(0)
     torch.manual_seed(0)
     torch.cuda.set_device(torch.device("cuda:0"))
+
+def make_mp4(load_path, save_path, name='video', fps=30, reverse=False):
+    frame_array = []
+    for i,file_name in enumerate(sorted(glob(os.path.join(load_path, '*.png')))):
+        # img = cv2.imread(os.path.join(load_path, file_name))
+        img = cv2.imread(file_name)
+        height, width, layers = img.shape
+        size = (width,height)
+        frame_array.append(img)
+    save_path = os.path.join(save_path, '{}.mp4'.format(name))
+    out = cv2.VideoWriter(save_path, cv2.VideoWriter_fourcc('m', 'p', '4', 'v'), fps, size)
+    for i in range(len(frame_array)):
+        out.write(frame_array[i])
+    out.release()
+
