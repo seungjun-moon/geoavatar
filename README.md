@@ -37,7 +37,7 @@ Then, download flame2023.pkl from [here](https://flame.is.tue.mpg.de/download.ph
 ### Download datasets
 
 To request the dataset download link, please send an email to june1034@gmail.com or hahmin.lew@gmail.com.
-WWe provide datasets of 5 actors from DynamicFace and 10 actors from the [SplattingAvatar](https://github.com/initialneil/SplattingAvatar) dataset.
+We provide datasets of 5 actors from DynamicFace and 10 actors from the [SplattingAvatar](https://github.com/initialneil/SplattingAvatar) dataset.
 Our preprocessing is performed using [metrical-tracker](https://github.com/Zielon/metrical-tracker), but we modify its folder structure to be compatible with the [VHAP](https://github.com/ShenhanQian/VHAP) format used in GaussianAvatars.
 
 The data is organized in the following form:
