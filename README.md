@@ -6,14 +6,11 @@
 
 [**GeoAvatar: Adaptive Geometrical Gaussian Splatting for 3D Head Avatar**](https://openaccess.thecvf.com/content/ICCV2025/html/Moon_GeoAvatar_Adaptive_Geometrical_Gaussian_Splatting_for_3D_Head_Avatar_ICCV_2025_paper.html) <br>
 [SeungJun Moon](https://sites.google.com/view/seungjunmoon), [Hah Min Lew](https://hahminlew.github.io/), Seungeun Lee, Ji-Su Kang, [Gyeong-Moon Park](https://gyeongmoon.github.io/)
-
 <br>
   <a href="https://arxiv.org/abs/2507.18155"><img src="https://img.shields.io/badge/arXiv-2507.18155-b31b1b" height=22.5 alt='arXiv'></a>
   <a href='https://hahminlew.github.io/geoavatar'><img src="https://img.shields.io/badge/Project_Page-geoavatar-green" height=22.5 alt='Project Page'></a>
   <a href='https://drive.google.com/drive/folders/11OTuSl-lWRcjrxIcIsIkyyc4NBfSZ0Gh?usp=sharing'><img src="https://img.shields.io/badge/Dataset-DynamicFace-yellow" height=22.5 alt='Dataset'></a>
 <br>
-
-
 
 **Abstract** : Despite recent progress in 3D head avatar generation, balancing identity preservation, i.e., reconstruction, with novel poses and expressions, i.e., animation, remains a challenge. Existing methods struggle to adapt Gaussians to varying geometrical deviations across facial regions, resulting in suboptimal quality. To address this, we propose GeoAvatar, a framework for adaptive geometrical Gaussian Splatting. GeoAvatar leverages Adaptive Pre-allocation Stage (APS), an unsupervised method that segments Gaussians into rigid and flexible sets for adaptive offset regularization. Then, based on mouth anatomy and dynamics, we introduce a novel mouth structure and the part-wise deformation strategy to enhance the animation fidelity of the mouth. Finally, we propose a regularization loss for precise rigging between Gaussians and 3DMM faces. Moreover, we release DynamicFace, a video dataset with highly expressive facial motions. Extensive experiments show the superiority of GeoAvatar compared to state-of-the-art methods in reconstruction and novel animation scenarios.
 
