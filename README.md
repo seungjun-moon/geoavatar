@@ -7,7 +7,7 @@
 <br>
     <a href="https://arxiv.org/abs/2507.18155"><img src="https://img.shields.io/badge/arXiv-2507.18155-b31b1b" height=22.5 alt='arXiv'></a>
     <a href='https://hahminlew.github.io/geoavatar'><img src="https://img.shields.io/badge/Project_Page-geoavatar-green" height=22.5 alt='Project Page'></a>
-    <a href='https://drive.google.com/drive/folders/11OTuSl-lWRcjrxIcIsIkyyc4NBfSZ0Gh?usp=sharing'><img src="https://img.shields.io/badge/Dataset-DynamicFace-yellow" height=22.5 alt='Dataset'></a>
+    <a href='https://drive.google.com/drive/u/1/folders/11VNeA-duQ6_5d5yZl3-0VaKSTSf5Vjdn'><img src="https://img.shields.io/badge/Dataset-DynamicFace-yellow" height=22.5 alt='Dataset'></a>
 <br>
 
 [**GeoAvatar: Adaptive Geometrical Gaussian Splatting for 3D Head Avatar**](https://openaccess.thecvf.com/content/ICCV2025/html/Moon_GeoAvatar_Adaptive_Geometrical_Gaussian_Splatting_for_3D_Head_Avatar_ICCV_2025_paper.html) <br>
@@ -43,7 +43,7 @@ Then, download flame2023.pkl from [here](https://flame.is.tue.mpg.de/download.ph
 ## Download datasets
 
 To request the dataset download link, please send an email to june1034@gmail.com or hahmin.lew@gmail.com.
-We provide datasets of 5 actors from [DynamicFace](https://drive.google.com/drive/folders/11OTuSl-lWRcjrxIcIsIkyyc4NBfSZ0Gh?usp=sharing) and [10 actors](https://drive.google.com/drive/folders/11VNeA-duQ6_5d5yZl3-0VaKSTSf5Vjdn?usp=sharing) from the [SplattingAvatar](https://github.com/initialneil/SplattingAvatar) dataset.
+We provide datasets of 5 actors from DynamicFace and [10 actors](https://drive.google.com/drive/folders/11VNeA-duQ6_5d5yZl3-0VaKSTSf5Vjdn?usp=sharing) from the [SplattingAvatar](https://github.com/initialneil/SplattingAvatar) dataset.
 Our preprocessing is performed using [metrical-tracker](https://github.com/Zielon/metrical-tracker), but we modify its folder structure to be compatible with the [VHAP](https://github.com/ShenhanQian/VHAP) format used in GaussianAvatars.
 
 The data is organized in the following form:
