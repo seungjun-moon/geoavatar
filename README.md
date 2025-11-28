@@ -11,7 +11,7 @@
 <br>
 
 [**GeoAvatar: Adaptive Geometrical Gaussian Splatting for 3D Head Avatar**](https://openaccess.thecvf.com/content/ICCV2025/html/Moon_GeoAvatar_Adaptive_Geometrical_Gaussian_Splatting_for_3D_Head_Avatar_ICCV_2025_paper.html) <br>
-[SeungJun Moon](https://sites.google.com/view/seungjunmoon)\*, [Hah Min Lew](https://hahminlew.github.io/)\*, Seungeun Lee, Ji-Su Kang, [Gyeong-Moon Park](https://gyeongmoon.github.io/)†
+[SeungJun Moon](https://sites.google.com/view/seungjunmoon)\*, [Hah Min Lew](https://hahminlew.github.io/)\*, Seungeun Lee, Ji-Su Kang, [Gyeong-Moon Park](https://vgi.korea.ac.kr/)†
 
 *Equal Contribution, †Corresponding Author
 
