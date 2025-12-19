@@ -79,8 +79,9 @@ Pre-trained weights can be downloaded [here](https://drive.google.com/drive/fold
 You can obtain results with the following command:
 
 ```
-python render.py -m [PATH_TO_PRETRAINED_MODEL] --iteration 180000 \
--s [PATH_TO_DATASET]/transformsMetracker \
+python render.py \
+-m [PATH_TO_PRETRAINED_MODEL] --iteration 180000 \
+-t [PATH_TO_DATASET]/transformsMetracker \
 --select_camera_id 0 --skip_train --skip_val
 ```
 
