@@ -75,7 +75,7 @@ The training code will be released later due to Klleon’s policy.
 
 ### Pre-trained Weights
 
-Pre-trained weights can be downloaded here.
+Pre-trained weights can be downloaded [here](https://drive.google.com/drive/folders/10UP3qhp9R-e63IXSlU6HrQn0YXCnBVvh?usp=drive_link).
 You can obtain results with the following command:
 
 ```
