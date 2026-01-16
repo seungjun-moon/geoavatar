@@ -21,6 +21,12 @@
 
 Our code is heavily based on [GaussianAvatars](https://github.com/ShenhanQian/GaussianAvatars). Since our model is a variation of GaussianAvatars, we adapted its code accordingly.
 
+Cloning the Repository:
+
+```
+git clone https://github.com/seungjun-moon/geoavatar.git --recursive
+```
+
 Create the environment:
 
 ```
