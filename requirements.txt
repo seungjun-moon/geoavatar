@@ -1,5 +1,7 @@
 tqdm
 numpy==1.22.3
+opencv-python==4.9.0.80
+pillow<=12.0.0
 matplotlib
 scipy
 chumpy

@@ -83,7 +83,7 @@ def render(viewpoint_camera, pc : Union[GaussianModel, FlameGaussianModel], pipe
         colors_precomp = override_color
 
     # Rasterize visible Gaussians to image, obtain their radii (on screen). 
-    rendered_image, radii, depth, alpha = rasterizer(
+    rendered_image, radii = rasterizer(
         means3D = means3D,
         means2D = means2D,
         shs = shs,
